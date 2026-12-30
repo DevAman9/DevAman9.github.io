@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="author" content="Amansingh Bhatia">
+  <meta name="description" content="Notes on assembling a Silakka54 mechanical keyboard, tracing its PCB and configuring a macOS keymap.">
+  <title>Building a Silakka54 | Amansingh Bhatia</title>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="stylesheet.css">
+  <link rel="stylesheet" href="site.css">
+  <link rel="stylesheet" href="project.css">
+</head>
+<body>
+  <div class="page">
+    <nav class="site-nav" aria-label="Main navigation">
+      <a class="site-owner" href="index.html">Amansingh Bhatia</a>
+      <div class="site-nav-links">
+        <a href="index.html">Home</a> <span class="nav-separator" aria-hidden="true">/</span> <a href="projects.html" aria-current="page">Projects</a> <span class="nav-separator" aria-hidden="true">/</span> <a href="notes.html">Notes</a> <span class="nav-separator" aria-hidden="true">/</span> <a href="music.html">Music</a>
+      </div>
+    </nav>
+    <main>
+      <article class="project-article">
+        <header class="project-header">
+          <p class="project-back"><a href="projects.html#silakka54">← Projects</a></p>
+          <h1>Building a Silakka54</h1>
+          <p class="project-subtitle">A split keyboard, from PCB inspection to a personal macOS keymap</p>
+          <p class="project-meta"><time datetime="2026-12-30">30 December 2026</time> · Amansingh Bhatia</p>
+        </header>
+
+        <p>I originally bought a fully assembled Silakka54, returned it, and decided to put one together myself. The second time around I wanted to understand the board I was going to use every day, right down to how a switch press is detected by the microcontroller.</p>
+        <p>Most of my work involves moving between PyCharm, Jupyter notebooks, terminal windows and mathematical notes. On a conventional keyboard I was using my right little finger for a disproportionate amount of the work, particularly when moving around code or entering punctuation. A split keyboard seemed like a good opportunity to reconsider where those functions belonged.</p>
+        <p>The <a href="https://github.com/Squalius-cephalus/silakka54">Silakka54</a>, designed by Squalius-cephalus, has four rows of six keys and a three-key thumb cluster on each half. Keeping the number row was important to me: I spend enough time working with numbers that I did not want to introduce another layer just to type them. The separated, column-staggered halves also let me experiment with the angle and position of each hand without changing the layout of the alphabet.</p>
+        <p>I started with pre-soldered, hot-swappable PCBs and assembled the rest of the keyboard from components. This is a build and configuration log, rather than a new PCB design or a soldering project.</p>
+
+        <section aria-labelledby="board">
+          <h2 id="board">1. The PCB</h2>
+          <p>Before assembly, I opened the publicly available rev 1 PCB in KiCad 8 and looked at the switch footprints, copper routing and microcontroller connections. The same two-layer PCB can be used for both halves; it is turned over for the right side and the RP2040-Zero is mounted in the opposite orientation. This reduces the number of distinct PCB designs needed to manufacture a pair.</p>
+
+          <div class="figure-pair">
+            <figure>
+              <a href="images/silakka54/01-pcb-left-kicad.png"><img src="images/silakka54/01-pcb-left-kicad.png" alt="KiCad layout of the left PCB with 27 switch footprints and RP2040 header." width="3840" height="3247" loading="lazy"></a>
+              <figcaption><strong>Fig. 1.</strong> Left-hand orientation of the rev 1 PCB.</figcaption>
+            </figure>
+            <figure>
+              <a href="images/silakka54/02-pcb-right-kicad.png"><img src="images/silakka54/02-pcb-right-kicad.png" alt="Mirrored right-hand PCB with controller on the inner edge." width="3840" height="3247" loading="lazy"></a>
+              <figcaption><strong>Fig. 2.</strong> The same PCB viewed in its right-hand orientation.</figcaption>
+            </figure>
+          </div>
+          <p>There are 27 MX-compatible switch positions, 27 diodes and one RP2040-Zero per half. The design uses a four-contact TRRS connector to carry power and serial communication between the halves. The upstream firmware defines a full-duplex serial interface on GP0 (TX) and GP1 (RX). The <a href="https://github.com/Squalius-cephalus/silakka54/wiki/Build-Guide">original build guide</a> specifies 1.6 mm, two-layer PCBs.</p>
+
+          <div class="figure-pair">
+            <figure>
+              <a href="images/silakka54/03-pcb-footprints-neon.png"><img src="images/silakka54/03-pcb-footprints-neon.png" alt="Footprints-only PCB view with switch, diode and controller pads." width="3840" height="3247" loading="lazy"></a>
+              <figcaption><strong>Fig. 3.</strong> Component footprints and pads, with copper routing hidden.</figcaption>
+            </figure>
+            <figure>
+              <a href="images/silakka54/04-pcb-traces-neon.png"><img src="images/silakka54/04-pcb-traces-neon.png" alt="Copper-only view with two distinct routing layers." width="3840" height="3247" loading="lazy"></a>
+              <figcaption><strong>Fig. 4.</strong> Front and rear copper layers isolated from the footprints.</figcaption>
+            </figure>
+          </div>
+
+          <h3>Switch matrix and routing</h3>
+          <p>A useful part of looking at the PCB was seeing the distinction between the physical arrangement of the keys and the electrical matrix. The firmware defines a 5 × 6 matrix on each half, even though only 27 of its 30 possible positions are occupied. A full row of six keys is not physically needed for the three thumb switches.</p>
+          <table class="project-table">
+            <caption>Matrix and communication pins per controller (from the upstream firmware).</caption>
+            <thead><tr><th scope="col">Signal</th><th scope="col">RP2040 GPIO</th></tr></thead>
+            <tbody>
+              <tr><td>Rows 0–4</td><td><code>GP2</code>–<code>GP6</code></td></tr>
+              <tr><td>Columns 0–5</td><td><code>GP7</code>–<code>GP12</code></td></tr>
+              <tr><td>Serial TX / RX</td><td><code>GP0</code> / <code>GP1</code></td></tr>
+              <tr><td>Diode direction</td><td><code>COL2ROW</code></td></tr>
+            </tbody>
+          </table>
+          <p>Multiplexing the switches in a matrix means a controller can identify 27 keys using eleven row and column GPIO lines rather than one input per key. When a switch closes, a conducting path is established at its corresponding row and column. The diodes constrain current flow, helping prevent phantom key presses when several switches are held simultaneously.</p>
+          <p>I followed two of the column nets in KiCad. On <code>COL1</code>, four successive finger keys share a column connection; <code>COL4</code> also reaches a thumb switch. The separate two-layer view makes the routes around neighbouring pads easier to follow.</p>
+          <div class="figure-pair figure-pair-net">
+            <figure>
+              <a href="images/silakka54/05-net-col1.jpg"><img src="images/silakka54/05-net-col1.jpg" alt="Highlighted COL1 trace connecting switches S2, S8, S14 and S20." width="1600" height="1339" loading="lazy"></a>
+              <figcaption><strong>Fig. 5.</strong> Following <code>COL1</code> through S2, S8, S14 and S20 to the controller.</figcaption>
+            </figure>
+            <figure>
+              <a href="images/silakka54/06-net-col4-thumb.jpg"><img src="images/silakka54/06-net-col4-thumb.jpg" alt="Close view of highlighted column trace continuing to an angled thumb switch." width="864" height="1504" loading="lazy"></a>
+              <figcaption><strong>Fig. 6.</strong> <code>COL4</code> extends into the thumb cluster at S26.</figcaption>
+            </figure>
+          </div>
+          <p class="project-source">Design and firmware: <a href="https://github.com/Squalius-cephalus/silakka54/tree/main/kicad">KiCad files</a>, <a href="https://github.com/Squalius-cephalus/silakka54/blob/main/firmware/keyboard.json">matrix definition</a>, <a href="https://github.com/Squalius-cephalus/silakka54/blob/main/firmware/config.h">serial configuration</a>. Figures 1–6 are views of the original design, credited to Squalius-cephalus (<a href="https://github.com/Squalius-cephalus/silakka54/blob/main/LICENSE">MIT license</a>).</p>
+        </section>
+
+        <section aria-labelledby="parts">
+          <h2 id="parts">2. Components</h2>
+          <table class="project-table">
+            <caption>Bill of materials for my particular build.</caption>
+            <thead><tr><th scope="col">Part</th><th scope="col">Quantity / specification</th></tr></thead>
+            <tbody>
+              <tr><td>PCB assemblies</td><td>2 × Silakka54 rev 1, pre-soldered; Kailh MX hot-swap sockets and diodes</td></tr>
+              <tr><td>Controllers</td><td>2 × RP2040-Zero</td></tr>
+              <tr><td>Switches</td><td>54 × LEOBOG Graywood V4; 5-pin, linear</td></tr>
+              <tr><td>Keycaps</td><td>54 × blank, uniform 1u, textured black</td></tr>
+              <tr><td>Enclosure</td><td>Black 3D-printed top and bottom plates, fastening hardware</td></tr>
+              <tr><td>Feet</td><td>8 × black rubber feet (four per half)</td></tr>
+              <tr><td>Cables</td><td>TRRS interconnect and USB-C host connection</td></tr>
+              <tr><td>Firmware</td><td>QMK with Vial support</td></tr>
+            </tbody>
+          </table>
+          <p>I went with Graywood V4s because I prefer a relatively light linear switch for long typing sessions. Their nominal operating force is 40 gf, with an actuation distance of 1.5 mm and total travel of 3.6 mm (<a href="https://www.yong-qiu.com/products/leobog-graywood-v4-switch">listed specifications</a>). These are manufacturer/supplier figures, not measurements I took myself. I also wanted the switches to be replaceable without soldering if I changed my mind about the feel later on.</p>
+        </section>
+
+        <section aria-labelledby="assembly">
+          <h2 id="assembly">3. Assembly and testing</h2>
+          <p>With the electronics already soldered, the mechanical assembly was mostly a matter of seating the boards, installing the switches and checking that nothing was under unnecessary strain. I checked the switch pins for bends and supported the sockets whilst pressing the switches into place; forcing a misaligned pin into a hot-swap socket is not worth damaging a pad on the PCB.</p>
+          <figure>
+            <a href="images/silakka54/07-switches-installed.jpg"><img src="images/silakka54/07-switches-installed.jpg" alt="Left half populated with 27 Graywood V4 switches before keycaps are fitted." width="1600" height="1200" loading="lazy"></a>
+            <figcaption><strong>Fig. 7.</strong> Left half after installing the switches. The RP2040-Zero and TRRS jack remain exposed.</figcaption>
+          </figure>
+          <p>One practical precaution from the original assembly guide: connect the TRRS cable before plugging the controller into USB, and disconnect USB power before unplugging the cable. The contacts can momentarily short during insertion or removal.</p>
+          <p>I chose blank keycaps partly because I liked the all-black appearance, but also because they make me rely on touch rather than lettering. Relearning the positions of B and Y, for example, is a little less forgiving when the two halves are physically separated. With uniform 1u caps on my build, there was no need to match different keycap sizes to specific positions.</p>
+          <figure>
+            <a href="images/silakka54/08-keycaps-flatlay.jpg"><img src="images/silakka54/08-keycaps-flatlay.jpg" alt="Twenty-seven blank black keycaps laid out beside the left half on a cutting mat." width="1600" height="1200" loading="lazy"></a>
+            <figcaption><strong>Fig. 8.</strong> Laying out the keycaps before fitting them.</figcaption>
+          </figure>
+          <div class="figure-pair">
+            <figure>
+              <a href="images/silakka54/09-left-half-complete.jpg"><img src="images/silakka54/09-left-half-complete.jpg" alt="Completed left keyboard half with blank black keycaps." width="1600" height="1200" loading="lazy"></a>
+              <figcaption><strong>Fig. 9.</strong> The assembled left half.</figcaption>
+            </figure>
+            <figure>
+              <a href="images/silakka54/10-bottom-shell.jpg"><img src="images/silakka54/10-bottom-shell.jpg" alt="Underside of the enclosure with four round rubber feet." width="1600" height="1200" loading="lazy"></a>
+              <figcaption><strong>Fig. 10.</strong> Underside of the enclosure, with rubber feet to prevent the relatively light halves from sliding.</figcaption>
+            </figure>
+          </div>
+          <p>After both halves were connected, I used Vial's matrix tester to check every switch. All 54 positions registered. Testing the electrical matrix separately from the keymap was helpful: a key can register correctly at the hardware level even if its firmware assignment is not what I intended.</p>
+          <figure>
+            <a href="images/silakka54/11-both-halves-finished.jpg"><img src="images/silakka54/11-both-halves-finished.jpg" alt="Both fully assembled halves on the work mat below a conventional row-staggered keyboard." width="1600" height="1200" loading="lazy"></a>
+            <figcaption><strong>Fig. 11.</strong> Completed keyboard next to my conventional keyboard. Each half can now be positioned independently.</figcaption>
+          </figure>
+        </section>
+
+        <section aria-labelledby="keymap">
+          <h2 id="keymap">4. Keymap and macOS configuration</h2>
+          <p>The firmware is based on QMK, with <a href="https://get.vial.today/">Vial</a> providing a graphical interface for changing key assignments on the board. I kept QWERTY initially, since changing both the physical geometry and the alphabet at the same time would have made it harder to isolate what I was getting wrong.</p>
+          <h3>Layer 0 — everyday use</h3>
+          <p>The base layer preserves a dedicated number row, familiar modifier positions and the usual alphabet. The important change is the allocation of the six thumb keys. On the left, I use Option, Command and Space. On the right, I have a second Space and two keys mapped to the macOS shortcuts for moving between neighbouring desktops.</p>
+          <figure>
+            <a href="images/silakka54/12-vial-layer0.jpg"><img src="images/silakka54/12-vial-layer0.jpg" alt="Vial Layer 0 with QWERTY, number row, and left and right thumb cluster assignments." width="1280" height="801" loading="lazy"></a>
+            <figcaption><strong>Fig. 12.</strong> My base layer in the Vial configurator. The right thumb keys send Control + Left and Control + Right.</figcaption>
+          </figure>
+          <p>Those two desktop keys are the most personal part of the layout. I often have an editor, reference material and a browser on separate macOS Spaces, and I can move between them without reaching for the trackpad. It is a minor change to the keymap, but useful surprisingly often.</p>
+          <h3>Layer 1 — navigation and functions</h3>
+          <p>My second layer is arranged around movements I frequently use while writing code. The arrow directions follow the familiar Vim pattern on H, J, K and L. Square brackets sit directly beside them, and Home, End, Page Up and Page Down are on the row above. The first eleven function keys occupy the number row; F12 is assigned to the Backspace position immediately below F11.</p>
+          <table class="project-table">
+            <caption>Selected assignments from the saved second layer.</caption>
+            <thead><tr><th scope="col">Base position</th><th scope="col">Layer 1 assignment</th></tr></thead>
+            <tbody>
+              <tr><td><code>Esc</code></td><td>Grave accent / tilde</td></tr>
+              <tr><td>Number row and minus</td><td>F1–F11</td></tr>
+              <tr><td><code>Backspace</code></td><td>F12</td></tr>
+              <tr><td><code>Y U I O P</code></td><td>Page Up, Page Down, Home, End, Delete</td></tr>
+              <tr><td><code>H J K L</code></td><td>Left, Down, Up, Right</td></tr>
+              <tr><td>Semicolon and apostrophe</td><td>Open and close square brackets</td></tr>
+            </tbody>
+          </table>
+          <p>The exported base layer does not yet have an explicit layer-switch key, so this second layer still needs an access binding before I can use it directly from the keyboard. I want to settle on a sensible thumb assignment rather than add more layers unnecessarily.</p>
+          <h3>Saving the configuration</h3>
+          <p>I exported the configuration from Vial as <code>aman_mac_layout.vil</code>. The file is JSON-based and stores the layout along with other board settings, including macros, combos and tap-dance configuration. Opening it in PyCharm makes it possible to inspect individual keycodes, and keeping successive copies would let me compare changes or restore a known layout instead of recreating it by hand.</p>
+          <figure>
+            <a href="images/silakka54/13-vil-json-pycharm.jpg"><img src="images/silakka54/13-vil-json-pycharm.jpg" alt="Exported Vial configuration displayed as JSON in PyCharm." width="1280" height="720" loading="lazy"></a>
+            <figcaption><strong>Fig. 13.</strong> Inspecting the exported <code>aman_mac_layout.vil</code> file.</figcaption>
+          </figure>
+        </section>
+
+        <section aria-labelledby="remarks">
+          <h2 id="remarks">5. Notes after the build</h2>
+          <p>Assembling the keyboard has been a good reminder that a peripheral I normally take for granted is a fairly interesting embedded system. The part I enjoyed most was not necessarily installing fifty-four switches; it was tracing where one of them went electrically and then seeing the corresponding assignment in firmware.</p>
+          <p>I am using the Silakka54 as my daily keyboard now. I like being able to position the halves separately, and having more functions available to my thumbs is an improvement for my own workflow. It will take longer to get used to the column stagger and blank caps. I have not measured typing speed, fatigue or wrist angles, so I am treating the ergonomic benefits as a personal observation rather than a measured result.</p>
+          <p>The hardware is complete. The layout, on the other hand, is something I expect to keep adjusting as I spend more time using it for programming and mathematical work.</p>
+        </section>
+      </article>
+    </main>
+    <footer class="site-footer">
+      <a href="projects.html#silakka54">Projects</a> / <a href="https://github.com/DevAman9/DevAman9.github.io">Site source</a>
+    </footer>
+  </div>
+</body>
+</html>
