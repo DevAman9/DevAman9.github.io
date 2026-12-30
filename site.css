@@ -1,0 +1,92 @@
+/* Site-specific additions. The original Barron stylesheet is kept separate. */
+
+.site-nav {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.site-owner {
+  font-size: 18px;
+  color: var(--text);
+}
+
+.site-nav-links {
+  line-height: 1.6;
+}
+
+.site-nav-links a[aria-current="page"] {
+  color: var(--text);
+}
+
+.nav-separator {
+  color: var(--text-muted);
+  margin: 0 3px;
+}
+
+.bio.no-portrait .bio-text {
+  width: 100%;
+  max-width: 620px;
+  margin: 0 auto;
+}
+
+.bio-text p {
+  line-height: 1.5;
+}
+
+.content-section {
+  padding: 16px;
+}
+
+.content-section h2 {
+  margin-bottom: 12px;
+}
+
+.content-section h3 {
+  font-size: 16px;
+  font-weight: 700;
+  margin: 22px 0 9px;
+}
+
+.content-section p,
+.content-section li {
+  line-height: 1.5;
+}
+
+.entry {
+  margin: 0 0 20px;
+}
+
+.entry h3 {
+  font-size: inherit;
+  margin: 0 0 4px;
+}
+
+.entry p {
+  margin: 0 0 4px;
+}
+
+.page-heading {
+  font-size: 22px;
+  font-weight: 400;
+  margin: 0 0 16px;
+}
+
+.site-footer {
+  border-top: 1px solid var(--border);
+  padding: 12px 16px;
+}
+
+@media (max-width: 640px) {
+  .site-nav {
+    padding: 12px 16px;
+  }
+
+  .site-owner {
+    width: 100%;
+  }
+}
