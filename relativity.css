@@ -1,0 +1,36 @@
+/* Mathematical notation for the relativity article; shared project styles stay untouched. */
+.relativity-article .equation {
+  margin: 16px 0 20px;
+  padding: 4px 0 6px;
+  overflow-x: auto;
+  text-align: center;
+}
+
+.relativity-article .equation math {
+  font-size: 1.17em;
+}
+
+.relativity-article .geometry-table td:first-child {
+  width: auto;
+}
+
+.relativity-article .geometry-table th,
+.relativity-article .geometry-table td {
+  text-align: center;
+}
+
+.relativity-article .references {
+  font-size: 13px;
+  line-height: 1.55;
+  padding-left: 25px;
+}
+
+.relativity-article .references li {
+  margin: 0 0 9px;
+}
+
+@media (max-width: 640px) {
+  .relativity-article .equation math {
+    font-size: 1.08em;
+  }
+}

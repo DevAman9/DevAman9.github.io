@@ -105,6 +105,10 @@
   background: #101113;
 }
 
+.entry-thumbnail-plot {
+  background: #fff;
+}
+
 .entry-thumbnail img {
   display: block;
   width: 100%;

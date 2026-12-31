@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="author" content="Amansingh Bhatia">
+  <meta name="description" content="An investigation of relativistic clock rates in satellite navigation, orbital eccentricity, the Sagnac correction and a numerical study of receiver position estimation.">
+  <title>Relativistic Time Dilation in Satellite Navigation | Amansingh Bhatia</title>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="stylesheet.css">
+  <link rel="stylesheet" href="site.css?v=3">
+  <link rel="stylesheet" href="project.css">
+  <link rel="stylesheet" href="relativity.css?v=2">
+</head>
+<body>
+  <div class="page">
+    <nav class="site-nav" aria-label="Main navigation">
+      <a class="site-owner" href="index.html">Amansingh Bhatia</a>
+      <div class="site-nav-links">
+        <a href="index.html">Home</a> <span class="nav-separator" aria-hidden="true">/</span> <a href="projects.html" aria-current="page">Projects</a> <span class="nav-separator" aria-hidden="true">/</span> <a href="notes.html">Notes</a> <span class="nav-separator" aria-hidden="true">/</span> <a href="music.html">Music</a>
+      </div>
+    </nav>
+    <main>
+      <article class="project-article relativity-article">
+        <header class="project-header">
+          <p class="project-back"><a href="projects.html#physics">← Projects</a></p>
+          <h1>Relativistic Time Dilation in Satellite Navigation</h1>
+          <p class="project-subtitle">Orbital clock rates, signal propagation and receiver position estimation</p>
+          <p class="project-meta">2024 investigation · Revised <time datetime="2026-12-31">31 December 2026</time> · Amansingh Bhatia</p>
+        </header>
+
+        <p>In Year 12, I wrote a physics investigation on the role of special and general relativity in GPS. I was interested in how two effects which are almost imperceptible on Earth become relevant to something as ordinary as finding one's location on a map.</p>
+        <p>The original investigation arrived at a net clock advance of roughly 38 microseconds per day for a GPS satellite. That number was fairly close to the accepted value. What I had not properly distinguished was the error in a satellite's clock, the corresponding range measurement, and the error in the position calculated from several satellites. The three are related, but they are not interchangeable.</p>
+        <p>This is a revision of that investigation, with an analytical model of orbital clock rates and a later numerical study of how a receiver estimates its position. The results below are calculated rather than measured from live satellite observations.</p>
+
+        <section aria-labelledby="clock-rates">
+          <h2 id="clock-rates">1. Clock rates in orbit</h2>
+          <p>A satellite clock is affected by both its velocity and its position in Earth's gravitational field. It runs more slowly on account of its motion, but more quickly on account of the higher gravitational potential at its orbital altitude relative to the ground. For GPS, the gravitational effect is larger.</p>
+          <p>Let <i>t</i> denote coordinate time, <i>τ</i> proper time, <i>v</i> the speed of the clock, <i>c</i> the speed of light and <i>Φ</i> the Newtonian gravitational potential (negative by convention). In the weak-field, low-velocity approximation, retaining terms of order <i>c</i><sup>−2</sup>, the clock rate is <a href="#ref-1">[1]</a>, <a href="#ref-2">[2]</a></p>
+          <div class="equation">
+            <math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="d tau by d t is approximately one plus Phi over c squared minus v squared over two c squared">
+              <mfrac><mrow><mi>d</mi><mi>τ</mi></mrow><mrow><mi>d</mi><mi>t</mi></mrow></mfrac><mo>≃</mo><mn>1</mn><mo>+</mo><mfrac><mi>Φ</mi><msup><mi>c</mi><mn>2</mn></msup></mfrac><mo>−</mo><mfrac><msup><mi>v</mi><mn>2</mn></msup><mrow><mn>2</mn><msup><mi>c</mi><mn>2</mn></msup></mrow></mfrac><mo>.</mo>
+            </math>
+          </div>
+          <p>In a circular orbit of geocentric radius <i>r</i>, the monopole approximation gives <i>Φ</i> = −<i>μ</i>/<i>r</i> and <i>v</i><sup>2</sup> = <i>μ</i>/<i>r</i>, where <i>μ</i> = <i>GM</i><sub>E</sub> is Earth's gravitational parameter. Relative to a stationary clock on a spherical Earth of radius <i>R</i><sub>E</sub>, the fractional rate difference is therefore</p>
+          <div class="equation">
+            <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+              <mi>ε</mi><mo stretchy="false">(</mo><mi>r</mi><mo stretchy="false">)</mo><mo>=</mo><munder><mrow><mfrac><mi>μ</mi><msup><mi>c</mi><mn>2</mn></msup></mfrac><mo>(</mo><mfrac><mn>1</mn><msub><mi>R</mi><mi>E</mi></msub></mfrac><mo>−</mo><mfrac><mn>1</mn><mi>r</mi></mfrac><mo>)</mo></mrow><mtext>gravitational</mtext></munder><mo>−</mo><munder><mfrac><mi>μ</mi><mrow><mn>2</mn><mi>r</mi><msup><mi>c</mi><mn>2</mn></msup></mrow></mfrac><mtext>kinematic</mtext></munder><mo>.</mo>
+            </math>
+          </div>
+          <p>Here a positive value means the satellite clock gains time. For a duration <i>T</i>, its accumulated offset is approximately <i>Tε</i>. Even this simple model reveals a particular radius at which the two effects cancel:</p>
+          <div class="equation">
+            <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+              <mi>ε</mi><mo stretchy="false">(</mo><msub><mi>r</mi><mn>0</mn></msub><mo stretchy="false">)</mo><mo>=</mo><mn>0</mn><mo>⟹</mo><msub><mi>r</mi><mn>0</mn></msub><mo>=</mo><mfrac><mn>3</mn><mn>2</mn></mfrac><msub><mi>R</mi><mi>E</mi></msub><mo>.</mo>
+            </math>
+          </div>
+          <p>With <i>R</i><sub>E</sub> = 6378.137 km, this is an orbital radius of about 9567 km, or an altitude of 3189 km. Below it, the kinematic contribution dominates. Above it, the gravitational contribution dominates.</p>
+
+          <h3>Referencing the rotating Earth</h3>
+          <p>The stationary spherical reference is useful for the derivation, but GPS time is referenced to an ideal clock on the rotating geoid. In general, the effective reference potential <i>W</i><sub>0</sub> includes the centrifugal contribution. In the model used for the figures, it is approximated at the equator using the leading quadrupole coefficient <i>J</i><sub>2</sub>:</p>
+          <div class="equation">
+            <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+              <msub><mi>W</mi><mn>0</mn></msub><mo>≃</mo><mfrac><mi>μ</mi><msub><mi>R</mi><mi>E</mi></msub></mfrac><mo>(</mo><mn>1</mn><mo>+</mo><mfrac><msub><mi>J</mi><mn>2</mn></msub><mn>2</mn></mfrac><mo>)</mo><mo>+</mo><mfrac><msup><mrow><mo>(</mo><msub><mi>ω</mi><mi>E</mi></msub><msub><mi>R</mi><mi>E</mi></msub><mo>)</mo></mrow><mn>2</mn></msup><mn>2</mn></mfrac><mo>.</mo>
+            </math>
+          </div>
+          <p>The circular-orbit clock rate relative to this reference reduces to</p>
+          <div class="equation">
+            <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+              <mi>ε</mi><mo stretchy="false">(</mo><mi>r</mi><mo stretchy="false">)</mo><mo>≃</mo><mfrac><msub><mi>W</mi><mn>0</mn></msub><msup><mi>c</mi><mn>2</mn></msup></mfrac><mo>−</mo><mfrac><mrow><mn>3</mn><mi>μ</mi></mrow><mrow><mn>2</mn><mi>r</mi><msup><mi>c</mi><mn>2</mn></msup></mrow></mfrac><mo>.</mo>
+            </math>
+          </div>
+          <p>The parameters used are <i>μ</i> = 3.986004418 × 10<sup>14</sup> m<sup>3</sup> s<sup>−2</sup>, <i>c</i> = 299792458 m s<sup>−1</sup>, <i>ω</i><sub>E</sub> = 7.292115 × 10<sup>−5</sup> rad s<sup>−1</sup> and <i>J</i><sub>2</sub> = 1.08262668 × 10<sup>−3</sup>. Together they give <i>W</i><sub>0</sub>/<i>c</i><sup>2</sup> ≈ 6.96928 × 10<sup>−10</sup>, close to the reference value given in Ashby <a href="#ref-1">[1]</a>. The revised crossing is at approximately 9546 km from Earth's centre. This is an equatorial approximation to the geoid reference; it does not integrate the effect of Earth's oblateness on the satellite orbit itself.</p>
+
+          <figure>
+            <a href="images/gps-relativity/01-drift-vs-radius.svg"><picture><source type="image/svg+xml" srcset="images/gps-relativity/01-drift-vs-radius.svg"><img src="images/gps-relativity/01-drift-vs-radius.webp" alt="Net, gravitational and kinematic daily clock offsets as a function of geocentric orbital radius, with a zero crossing near 9550 km and labelled ISS, GPS, Galileo and geostationary orbits." width="1829" height="1043" loading="lazy"></picture></a>
+            <figcaption><strong>Fig. 1.</strong> Relative clock rates as a function of orbital radius. The gravitational curve includes the equatorial <i>J</i><sub>2</sub> reference term, and the kinematic curve includes the ground clock's rotational velocity. The marked zero crossing is the approximate spherical result.</figcaption>
+          </figure>
+        </section>
+
+        <section aria-labelledby="constellations">
+          <h2 id="constellations">2. Comparing orbital regimes</h2>
+          <p>The same calculation can be made for other navigation systems by substituting their representative orbital radii. The comparison includes a low Earth orbit comparable to that of the ISS, as well as a geostationary orbit, to show the change in sign and the variation across a wider range of altitudes.</p>
+          <figure>
+            <a href="images/gps-relativity/02-constellation-comparison.svg"><picture><source type="image/svg+xml" srcset="images/gps-relativity/02-constellation-comparison.svg"><img src="images/gps-relativity/02-constellation-comparison.webp" alt="Daily net clock offsets in microseconds: ISS minus 24.34, GLONASS plus 37.68, GPS plus 38.58, BeiDou MEO plus 39.62, Galileo plus 40.80 and geostationary plus 46.58." width="1835" height="999" loading="lazy"></picture></a>
+            <figcaption><strong>Fig. 2.</strong> Calculated daily offsets for representative circular orbits, relative to the same ground reference. Squares and triangles denote the separate kinematic and gravitational contributions; circles denote their sum. These are nominal orbital comparisons, not observations of individual satellites.</figcaption>
+          </figure>
+          <p>Taking the GPS radius as 26561.75 km gives an orbital speed of about 3.874 km/s. The calculation yields +45.68 μs/day and −7.11 μs/day for the two contributions under the convention in Fig. 1, leaving a net advance of +38.58 μs/day. For an uncorrected clock, the fractional frequency difference is +4.465 × 10<sup>−10</sup>.</p>
+          <p>GPS compensates for most of this systematic advance by setting the oscillator to a slightly lower frequency before launch. The nominal 10.23 MHz clock is adjusted to approximately 10.22999999543 MHz <a href="#ref-1">[1]</a>, <a href="#ref-3">[3]</a>. Thus the frequency adjustment has the opposite sign to the physical drift. This takes care of the principal secular term, not all of the time-varying corrections required by a receiver.</p>
+        </section>
+
+        <section aria-labelledby="periodic">
+          <h2 id="periodic">3. Eccentricity and the Sagnac effect</h2>
+          <h3>Clock variation in a noncircular orbit</h3>
+          <p>A real orbital radius is not constant. Along a Keplerian ellipse, with semimajor axis <i>a</i>, eccentricity <i>e</i> and eccentric anomaly <i>E</i>, the radius and orbital velocity obey</p>
+          <div class="equation">
+            <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+              <mi>r</mi><mo>=</mo><mi>a</mi><mo>(</mo><mn>1</mn><mo>−</mo><mi>e</mi><mi>cos</mi><mi>E</mi><mo>)</mo><mo>,</mo><mspace width="1em"></mspace><msup><mi>v</mi><mn>2</mn></msup><mo>=</mo><mi>μ</mi><mo>(</mo><mfrac><mn>2</mn><mi>r</mi></mfrac><mo>−</mo><mfrac><mn>1</mn><mi>a</mi></mfrac><mo>)</mo><mo>.</mo>
+            </math>
+          </div>
+          <p>Substituting these into the weak-field rate expression gives a variable component −2<i>μ</i>/(<i>rc</i><sup>2</sup>) after separating the constant terms. Its time average over one Keplerian period is −2<i>μ</i>/(<i>ac</i><sup>2</sup>). With mean motion <i>n</i> = √(<i>μ</i>/<i>a</i><sup>3</sup>), Kepler's equation gives <i>dt</i> = (1 − <i>e</i> cos <i>E</i>) <i>dE</i>/<i>n</i>. Integrating the difference from the mean, with the periodic offset set to zero at perigee, gives the standard eccentricity correction <a href="#ref-3">[3]</a>:</p>
+          <div class="equation">
+            <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+              <msub><mrow><mi>Δ</mi><mi>t</mi></mrow><mtext>ecc</mtext></msub><mo>=</mo><mo>−</mo><mfrac><mrow><mn>2</mn><mi>e</mi><msqrt><mrow><mi>μ</mi><mi>a</mi></mrow></msqrt></mrow><msup><mi>c</mi><mn>2</mn></msup></mfrac><mi>sin</mi><mi>E</mi><mo>=</mo><mo>−</mo><mfrac><mrow><mn>2</mn><mi>𝐫</mi><mo>·</mo><mi>𝐯</mi></mrow><msup><mi>c</mi><mn>2</mn></msup></mfrac><mo>.</mo>
+            </math>
+          </div>
+          <p>For the GPS radius used above and <i>e</i> = 0.01, the amplitude is about 22.90 ns; at <i>e</i> = 0.02 it doubles. Although the offset averages to zero over an orbit, an individual range measurement can still be biased by several metres. A constant frequency adjustment cannot remove this variation.</p>
+
+          <h3>Earth rotation during transmission</h3>
+          <p>There is another correction involving the rotation of Earth's coordinate frame. During the time taken for a signal to travel from the satellite to a receiver, Earth rotates, so their Earth-fixed coordinates at the respective epochs are not expressed in the same orientation. To first order, this results in the Sagnac range correction <a href="#ref-1">[1]</a>, <a href="#ref-4">[4]</a>:</p>
+          <div class="equation">
+            <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+              <msub><mrow><mi>Δ</mi><mi>ρ</mi></mrow><mtext>sag</mtext></msub><mo>=</mo><mfrac><msub><mi>ω</mi><mi>E</mi></msub><mi>c</mi></mfrac><mo>(</mo><msub><mi>x</mi><mi>s</mi></msub><msub><mi>y</mi><mi>r</mi></msub><mo>−</mo><msub><mi>y</mi><mi>s</mi></msub><msub><mi>x</mi><mi>r</mi></msub><mo>)</mo><mo>.</mo>
+            </math>
+          </div>
+          <p>Here (<i>x</i><sub>s</sub>, <i>y</i><sub>s</sub>) and (<i>x</i><sub>r</sub>, <i>y</i><sub>r</sub>) are the equatorial components of the satellite and receiver positions in Earth-centred, Earth-fixed coordinates. The corresponding time term is <i>Δρ</i><sub>sag</sub>/<i>c</i>. Unlike the preceding correction, this is a signal propagation effect rather than a change in the satellite's proper clock rate.</p>
+          <figure>
+            <a href="images/gps-relativity/03-eccentricity-sagnac.svg"><picture><source type="image/svg+xml" srcset="images/gps-relativity/03-eccentricity-sagnac.svg"><img src="images/gps-relativity/03-eccentricity-sagnac.webp" alt="Two plots: periodic eccentricity clock correction against eccentric anomaly for three eccentricities, and Sagnac delay against azimuth for three elevation angles." width="2048" height="883" loading="lazy"></picture></a>
+            <figcaption><strong>Fig. 3.</strong> (a) Periodic clock offset for three illustrative orbital eccentricities. (b) Sagnac delay for a receiver on the equator, as a satellite at GPS orbital radius is placed at different azimuths and elevations. The delay is largest in magnitude for low-elevation east–west paths. The eccentricities are chosen for comparison, not as measured or guaranteed bounds on operating satellites.</figcaption>
+          </figure>
+          <p>For instance, the Sagnac time term at 5° elevation reaches about 130 ns in magnitude as the azimuth varies, or approximately 39 m in range. At 60° elevation the amplitude is closer to 54 ns. The different dependence on orientation is what makes the correction particularly relevant to estimating position from multiple signals.</p>
+        </section>
+
+        <section aria-labelledby="estimation">
+          <h2 id="estimation">4. From a clock error to a position estimate</h2>
+          <p>Multiplying 38.58 μs by the speed of light gives approximately 11.56 km. In my original investigation, I treated this as the distance by which a GPS position would become incorrect every day. The issue with that interpretation becomes apparent once the receiver's clock is included as an unknown in the estimation problem.</p>
+          <p>For satellite <i>i</i>, let <b>s</b><sub>i</sub> be the satellite position and <b>x</b> the unknown receiver position. A simplified code pseudorange observation is <a href="#ref-5">[5]</a></p>
+          <div class="equation">
+            <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+              <msub><mi>P</mi><mi>i</mi></msub><mo>=</mo><mo>‖</mo><msub><mi>𝐬</mi><mi>i</mi></msub><mo>−</mo><mi>𝐱</mi><mo>‖</mo><mo>+</mo><mi>b</mi><mo>−</mo><mi>c</mi><mi>δ</mi><msub><mi>t</mi><mrow><mi>s</mi><mo>,</mo><mi>i</mi></mrow></msub><mo>+</mo><msub><mi>I</mi><mi>i</mi></msub><mo>+</mo><msub><mi>T</mi><mi>i</mi></msub><mo>+</mo><msub><mi>Δρ</mi><mrow><mtext>sag</mtext><mo>,</mo><mi>i</mi></mrow></msub><mo>+</mo><msub><mi>η</mi><mi>i</mi></msub><mo>.</mo>
+            </math>
+          </div>
+          <p>The receiver clock bias <i>b</i> = <i>cδt</i><sub>r</sub> is expressed in metres. The satellite clock offset is <i>δt</i><sub>s,i</sub>; <i>I</i><sub>i</sub> and <i>T</i><sub>i</sub> are ionospheric and tropospheric delays, and <i>η</i><sub>i</sub> collects the remaining measurement errors. If the satellite clock appears ahead of the reference, its contribution to this observation is negative.</p>
+          <p>After accounting for the known terms, the receiver estimates four parameters from its observations: three spatial coordinates and one clock bias. A useful way to approach this is to linearise the geometric range about a trial position. Writing <b>u</b><sub>i</sub> = (<b>s</b><sub>i</sub> − <b>x</b>)/‖<b>s</b><sub>i</sub> − <b>x</b>‖, the corresponding row of the design matrix is</p>
+          <div class="equation">
+            <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+              <msub><mi>𝐇</mi><mi>i</mi></msub><mo>=</mo><mo>[</mo><mo>−</mo><msub><mi>u</mi><mrow><mi>i</mi><mi>x</mi></mrow></msub><mo>,</mo><mo>−</mo><msub><mi>u</mi><mrow><mi>i</mi><mi>y</mi></mrow></msub><mo>,</mo><mo>−</mo><msub><mi>u</mi><mrow><mi>i</mi><mi>z</mi></mrow></msub><mo>,</mo><mn>1</mn><mo>]</mo><mo>.</mo>
+            </math>
+          </div>
+          <p>For a vector of pseudorange residuals <b>q</b> and parameter increment <b>Δθ</b> = (<i>Δx</i>, <i>Δy</i>, <i>Δz</i>, <i>Δb</i>)<sup>T</sup>, an unweighted least-squares Gauss–Newton update solves</p>
+          <div class="equation">
+            <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+              <mi>𝚫𝛉</mi><mo>=</mo><munder><mtext>arg min</mtext><mi>𝐝</mi></munder><msubsup><mrow><mo>‖</mo><mi>𝐪</mi><mo>−</mo><mi>𝐇</mi><mi>𝐝</mi><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup><mo>.</mo>
+            </math>
+          </div>
+          <p>The new estimate is used to recompute the residuals and design matrix until the update becomes negligible. With at least four suitably placed satellites, the four parameters can be identified; additional observations give an overdetermined least-squares problem.</p>
+          <p>Now suppose the same additive pseudorange bias <i>k</i> is present in every observation. The last column of <b>H</b> is a vector of ones, so</p>
+          <div class="equation">
+            <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+              <mi>𝐇</mi><msup><mrow><mo>(</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo>,</mo><mi>k</mi><mo>)</mo></mrow><mi mathvariant="normal">T</mi></msup><mo>=</mo><mi>k</mi><mi>𝟏</mi><mo>.</mo>
+            </math>
+          </div>
+          <p>The receiver's clock bias can absorb the entire common offset without changing the geometric solution. This is also exact in the nonlinear range model if the satellite coordinates are correct. In contrast, unequal satellite biases need not lie in that one-dimensional subspace, and can change the spatial parameters. The geometry of the satellites matters.</p>
+        </section>
+
+        <section aria-labelledby="experiment">
+          <h2 id="experiment">5. A six-satellite numerical experiment</h2>
+          <p>To look at the distinction numerically, the simulation uses six synthetic GPS-radius satellites visible from a receiver at geocentric latitude 35° and longitude 0°. Each satellite is placed at the intersection of a chosen line of sight with a sphere of radius 26561.75 km. The geometry is held fixed to isolate the different error terms rather than following an actual constellation over time.</p>
+          <table class="project-table geometry-table">
+            <caption>Geometry and prescribed offsets of the six synthetic satellites.</caption>
+            <thead><tr><th scope="col">Satellite</th><th scope="col">Azimuth</th><th scope="col">Elevation</th><th scope="col">Anomaly</th><th scope="col">Clock stagger (h)</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td>25°</td><td>22°</td><td>20°</td><td>0</td></tr>
+              <tr><td>2</td><td>95°</td><td>48°</td><td>110°</td><td>1</td></tr>
+              <tr><td>3</td><td>155°</td><td>28°</td><td>200°</td><td>2.5</td></tr>
+              <tr><td>4</td><td>215°</td><td>62°</td><td>290°</td><td>4</td></tr>
+              <tr><td>5</td><td>275°</td><td>20°</td><td>55°</td><td>5</td></tr>
+              <tr><td>6</td><td>330°</td><td>42°</td><td>245°</td><td>6</td></tr>
+            </tbody>
+          </table>
+          <p>The true receiver clock bias is set to 500 m in range units. The solver starts from a position displaced by (+50, −50, +50) km and a zero clock estimate, using six equally weighted pseudoranges. It performs up to 20 least-squares iterations, with a stopping tolerance of 10<sup>−9</sup> m on the norm of the four-parameter update. The design matrix at the true position has rank four. No atmospheric delays, measurement noise or multipath are included.</p>
+          <p>Each case introduces one of the following errors while leaving the other terms absent:</p>
+          <ul>
+            <li>Identical secular clock drift on all six satellites, with an additional coordinate-epoch perturbation given by <b>Δs</b><sub>i</sub> = <b>v</b><sub>i</sub><i>Δt</i>, using synthetic tangential velocities of magnitude √(<i>μ</i>/<i>a</i>). The tangent direction is perpendicular to the radial direction and the Earth-rotation axis (or the <i>x</i>-axis near the poles).</li>
+            <li>Uncorrected Sagnac range biases for the fixed satellite geometry.</li>
+            <li>Uncorrected periodic satellite clock offsets at eccentricity 0.015, using the fixed anomalies in the table.</li>
+            <li>Unequal secular clock offsets, with the same drift rate and different initial elapsed times spanning six hours, so that <i>δt</i><sub>s,i</sub> = <i>ε</i>(<i>T</i> + <i>T</i><sub>i,0</sub>).</li>
+          </ul>
+          <p>For the first and last cases, elapsed time is varied from zero to seven days at intervals of 0.1 day. For the middle two, the geometry and anomalies are held constant, so the errors do not evolve in this particular experiment.</p>
+          <figure>
+            <a href="images/gps-relativity/04-pseudorange-vs-position-error.svg"><picture><source type="image/svg+xml" srcset="images/gps-relativity/04-pseudorange-vs-position-error.svg"><img src="images/gps-relativity/04-pseudorange-vs-position-error.webp" alt="Logarithmic comparison of single-satellite pseudorange drift increasing to about 81 km in seven days, differential drift near 2.22 km, Sagnac near 29 m, eccentricity near 20.5 m and common-mode drift with epoch mismatch reaching approximately 0.22 m." width="1831" height="1201" loading="lazy"></picture></a>
+            <figcaption><strong>Fig. 4.</strong> Magnitude of the error in the three-dimensional receiver position for four separate synthetic cases, compared against the single-satellite range equivalent <i>cΔt</i>. The vertical axis is logarithmic, and omits zero. The dashed 5 m reference is illustrative, not a specified accuracy requirement for all GPS receivers. The curves represent this chosen geometry and error model only.</figcaption>
+          </figure>
+          <p>The single-satellite range equivalent reaches about 81 km after seven days. The estimated position, however, responds very differently depending on how that bias enters the observations.</p>
+          <table class="project-table">
+            <caption>Position errors recovered by rerunning the numerical model. Each effect is evaluated separately.</caption>
+            <thead><tr><th scope="col">Omitted correction / error case</th><th scope="col">3D position error</th></tr></thead>
+            <tbody>
+              <tr><td>Common clock drift alone, correct satellite coordinates</td><td>Numerically zero</td></tr>
+              <tr><td>Common clock drift with coordinate-epoch mismatch</td><td>0.031 m at day 1; 0.217 m at day 7</td></tr>
+              <tr><td>Sagnac effect</td><td>28.99 m</td></tr>
+              <tr><td>Eccentricity (<i>e</i> = 0.015)</td><td>20.51 m</td></tr>
+              <tr><td>Differential secular drift, 6 h stagger</td><td>2.219 km</td></tr>
+            </tbody>
+          </table>
+          <p>The first row is a separate consistency check of the common-offset argument. The growing error in the blue curve in Fig. 4 is not due to the common clock bias itself: it comes from the additional perturbation to the satellite coordinates at a mismatched epoch. The six-hour stagger produces a much larger error because the biases are now different for each satellite. Its curve is flat because advancing all the elapsed times equally adds only another common offset; it does not increase their differences.</p>
+        </section>
+
+        <section aria-labelledby="conclusions">
+          <h2 id="conclusions">6. Remarks</h2>
+          <p>Relativistic corrections are necessary for accurate satellite navigation and time transfer, but converting a clock offset to a distance by multiplying it by <i>c</i> is only the first part of the problem. The receiver does not measure its position from a single satellite, and it does not generally know its exact clock bias in advance. It has to infer both from the available signals.</p>
+          <p>There are deliberate limitations to this calculation. The clock-rate model neglects time-dependent perturbations beyond the leading terms, and the numerical study uses a fixed synthetic constellation, not broadcast ephemerides or measured pseudoranges. The assigned eccentric anomalies are independent of the chosen viewing geometry. The linear coordinate-epoch perturbation is an illustration, not a model of GNSS clock uploading or long-term orbit propagation. None of the 3D error magnitudes should be read as universal predictions of GPS accuracy.</p>
+          <p>An interesting next step would be to repeat the estimation using real broadcast ephemerides, evolving satellite positions and a changing receiver geometry, then compare the effect of removing each correction separately. The original investigation was concerned primarily with the physics of the clocks. Revisiting it has made the estimation problem at the other end of the signal just as interesting.</p>
+        </section>
+
+        <section aria-labelledby="references">
+          <h2 id="references">References</h2>
+          <ol class="references">
+            <li id="ref-1">N. Ashby. <a href="https://doi.org/10.12942/lrr-2003-1">Relativity in the Global Positioning System.</a> <i>Living Reviews in Relativity</i>, 6, 1 (2003).</li>
+            <li id="ref-2">J.-F. Pascual-Sánchez. <a href="https://doi.org/10.1002/andp.20075190403">Introducing relativity in global navigation satellite systems.</a> <i>Annalen der Physik</i>, 519(4), 258–273 (2007).</li>
+            <li id="ref-3">J. Sanz Subirana, J. M. Juan Zornoza and M. Hernández-Pajares. <a href="https://gssc.esa.int/navipedia/index.php/Relativistic_Clock_Correction">Relativistic Clock Correction.</a> ESA Navipedia (2011).</li>
+            <li id="ref-4">J. Sanz Subirana, J. M. Juan Zornoza and M. Hernández-Pajares. <a href="https://gssc.esa.int/navipedia/index.php/Satellite_Coordinates_Computation">Satellite Coordinates Computation.</a> ESA Navipedia (2011).</li>
+            <li id="ref-5">J. Sanz Subirana, J. M. Juan Zornoza and M. Hernández-Pajares. <a href="https://gssc.esa.int/navipedia/index.php/GNSS_Measurements_Modelling">GNSS Measurements Modelling.</a> ESA Navipedia (2011).</li>
+          </ol>
+        </section>
+      </article>
+    </main>
+    <footer class="site-footer">
+      <a href="projects.html#physics">Projects</a> / <a href="https://github.com/DevAman9/DevAman9.github.io">Site source</a>
+    </footer>
+  </div>
+</body>
+</html>
